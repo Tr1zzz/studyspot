@@ -1,0 +1,38 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: studyspot
+      POSTGRES_USER: studyspot
+      POSTGRES_PASSWORD: ${STUDYSPOT_DB_PASSWORD:-studyspot-local}
+    volumes:
+      - studyspot-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "studyspot", "-d", "studyspot"]
+      interval: 3s
+      timeout: 2s
+      retries: 30
+      start_period: 30s
+
+  app:
+    build: .
+    ports:
+      - "127.0.0.1:${STUDYSPOT_PORT:-8080}:8080"
+    environment:
+      STUDYSPOT_DB_URL: jdbc:postgresql://db:5432/studyspot
+      STUDYSPOT_DB_PASSWORD: ${STUDYSPOT_DB_PASSWORD:-studyspot-local}
+      STUDYSPOT_ADMIN_EMAIL: ${STUDYSPOT_ADMIN_EMAIL:-}
+      STUDYSPOT_ADMIN_PASSWORD: ${STUDYSPOT_ADMIN_PASSWORD:-}
+      STUDYSPOT_SECURE_COOKIES: ${STUDYSPOT_SECURE_COOKIES:-false}
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:8080/api/places"]
+      interval: 5s
+      timeout: 3s
+      retries: 24
+      start_period: 3m
+
+volumes:
+  studyspot-db:

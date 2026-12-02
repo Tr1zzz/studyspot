@@ -1,0 +1,10 @@
+.git
+.env
+.env.*
+*.local
+node_modules
+dist
+backend/target
+backend/src/test
+docs
+.DS_Store
