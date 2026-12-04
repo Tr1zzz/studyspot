@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
-import { BookOpen, Compass, Heart, MapPin, Plus, Search, UserRound } from 'lucide-react'
+import { BookOpen, Compass, Heart, MapPin, Plus, Search, SlidersHorizontal, UserRound } from 'lucide-react'
 import { AccountForm } from './Account'
 import { api, ApiError } from './api'
 import type { Session } from './api'
@@ -10,11 +10,12 @@ import { Moderation, Suggestions } from './Contributions'
 import { FormError } from './forms'
 import { categoryIcons, PlaceCard } from './PlaceCard'
 import PlaceDetails from './PlaceDetails'
+import Recommendations from './Recommendations'
 import { amenities, categories, findPlaces } from './places'
 import type { Amenity, Category, Place } from './places'
 
 type ListingView = 'discover' | 'saved'
-type View = ListingView | 'compare' | 'account' | 'suggest' | 'moderation'
+type View = ListingView | 'compare' | 'recommend' | 'account' | 'suggest' | 'moderation'
 const assetBase = import.meta.env.BASE_URL + 'images/'
 
 function placeCount(count: number) {
@@ -275,7 +276,12 @@ export default function App() {
                   : <h1 id="results-title" tabIndex={-1} ref={resultHeading}>Zapisane miejsca</h1>}
                 {!discover && <p>{session ? 'Twoja lista jest zapisana na koncie.' : 'Ta lista jest zapisana w tej przeglądarce.'}</p>}
               </div>
-              {places && <p className="result-count" role="status">{placeCount(visiblePlaces.length)}</p>}
+              {places && <div className="catalog-heading-actions">
+                <p className="result-count" role="status">{placeCount(visiblePlaces.length)}</p>
+                {discover && <button type="button" className="secondary-button" onClick={() => navigate('recommend')}>
+                  <SlidersHorizontal size={17} aria-hidden="true" /> Dobierz miejsce
+                </button>}
+              </div>}
             </div>
 
             {discover && places && <div className="catalog-controls">
@@ -339,6 +345,14 @@ export default function App() {
               </div>}
           </section>
         )}
+
+        {view === 'recommend' && <section className="subpage" aria-labelledby="study-title">
+          <div className="page-heading">
+            <h1 id="study-title" tabIndex={-1} ref={resultHeading}>Dobierz miejsce do nauki</h1>
+            <p>Ranking uwzględnia potwierdzone udogodnienia. Najważniejsze dla Twojego celu są warte najwięcej punktów.</p>
+          </div>
+          <Recommendations districts={districts} onOpen={openDetails} />
+        </section>}
 
         {view === 'compare' && <section className="subpage" aria-labelledby="compare-title">
           <div className="page-heading">

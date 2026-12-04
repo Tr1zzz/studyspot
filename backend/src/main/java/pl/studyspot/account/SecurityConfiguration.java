@@ -29,7 +29,10 @@ class SecurityConfiguration {
     SecurityFilterChain browserSecurity(HttpSecurity http) throws Exception {
         return http
             .authorizeHttpRequests(requests -> requests
-                .requestMatchers(HttpMethod.GET, "/api/csrf", "/api/session", "/api/places", "/api/places/*", "/api/places/*/reviews").permitAll()
+                .requestMatchers(HttpMethod.GET,
+                    "/api/csrf", "/api/session", "/api/places", "/api/places/*", "/api/places/*/reviews",
+                    "/api/recommendations"
+                ).permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/session", "/api/accounts", "/api/logout").permitAll()
                 .requestMatchers("/api/moderation/**").hasRole("ADMIN")
                 .requestMatchers("/api/me/**", "/api/places/*/review").authenticated()

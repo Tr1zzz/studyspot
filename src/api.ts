@@ -1,4 +1,4 @@
-import type { Place, PlaceInput, Submission } from './places'
+import type { Amenity, Place, PlaceInput, Submission } from './places'
 
 export interface Session {
   displayName: string
@@ -19,6 +19,25 @@ export interface Reviews {
   ownReview: Review | null
   count: number
   average: number | null
+}
+
+export type StudyGoal = 'EXAM' | 'LAPTOP' | 'GROUP'
+
+export interface StudyPreferences {
+  goal: StudyGoal
+  freeOnly: boolean
+  district: string
+  requiredAmenity: Amenity | ''
+}
+
+export interface StudyRanking {
+  primaryAmenity: Amenity
+  maxPoints: number
+  matches: Array<{
+    place: Place
+    points: number
+    reasons: Array<{ amenity: Amenity; points: number }>
+  }>
 }
 
 type Csrf = { headerName: string; token: string }
@@ -81,6 +100,10 @@ function placePath(id: string) {
 
 export const api = {
   places: (signal?: AbortSignal) => read<Place[]>('/places', signal),
+  recommendations: ({ goal, freeOnly, district, requiredAmenity }: StudyPreferences, signal: AbortSignal) =>
+    read<StudyRanking>('/recommendations?' + new URLSearchParams({
+      goal, freeOnly: String(freeOnly), district, requiredAmenity,
+    }), signal),
   session: (signal?: AbortSignal) => request<Session>('/session', { signal }),
   register: (input: { displayName: string; email: string; password: string }) => mutate('/accounts', 'POST', input),
   login: (email: string, password: string) => mutate('/session', 'POST', new URLSearchParams({ email, password })),

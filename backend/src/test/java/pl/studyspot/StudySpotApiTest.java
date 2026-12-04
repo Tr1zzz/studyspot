@@ -66,6 +66,27 @@ class StudySpotApiTest {
     }
 
     @Test
+    void guestCanRankPlacesUsingConfirmedAmenitiesAndRequiredConditions() throws Exception {
+        Client guest = new Client();
+        String path = "/api/recommendations";
+        JsonNode ranking = json(guest.get(path + "?goal=EXAM&district=Stare+Miasto"), 200);
+        assertThat(ranking.path("primaryAmenity").asString()).isEqualTo("quiet");
+        assertThat(ranking.path("maxPoints").asInt()).isEqualTo(10);
+        JsonNode matches = ranking.path("matches");
+        assertThat(matches.size()).isEqualTo(2);
+        JsonNode first = matches.get(0);
+        assertThat(first.path("place").path("id").asString()).isEqualTo(PLACE);
+        assertThat(first.path("points").asInt()).isEqualTo(6);
+        assertThat(first.path("reasons").get(0).path("amenity").asString()).isEqualTo("quiet");
+        assertThat(matches.get(1).path("points").asInt()).isEqualTo(1);
+
+        JsonNode freeWithWifi = json(guest.get(path + "?goal=LAPTOP&freeOnly=true&requiredAmenity=wifi&district=Stare+Miasto"), 200);
+        assertThat(freeWithWifi.path("matches").size()).isZero();
+        assertThat(guest.get(path + "?goal=INVALID").statusCode()).isEqualTo(400);
+        assertThat(guest.get(path + "?goal=EXAM&requiredAmenity=INVALID").statusCode()).isEqualTo(400);
+    }
+
+    @Test
     void registrationAndLoginProtectPasswordsAndRotateTheSession() throws Exception {
         Client client = new Client();
         String email = email();
@@ -162,6 +183,8 @@ class StudySpotApiTest {
         assertThat(member.write("POST", "/api/me/suggestions", proposal).statusCode()).isEqualTo(409);
         assertThat(outsider.get("/api/places/" + id).statusCode()).isEqualTo(404);
         assertThat(outsider.get("/api/places/" + id + "/reviews").statusCode()).isEqualTo(404);
+        assertThat(json(outsider.get("/api/recommendations?goal=EXAM&district=Nowa+Huta"), 200)
+            .path("matches").size()).isZero();
         assertThat(json(outsider.get("/api/me/suggestions"), 200).size()).isZero();
 
         String moderation = "/api/moderation/suggestions/" + id;
@@ -171,6 +194,8 @@ class StudySpotApiTest {
         assertThat(admin.write("PUT", moderation, publish).statusCode()).isEqualTo(204);
         assertThat(admin.write("PUT", moderation, Map.of("status", "rejected")).statusCode()).isEqualTo(409);
         assertThat(outsider.get("/api/places/" + id).statusCode()).isEqualTo(200);
+        assertThat(json(outsider.get("/api/recommendations?goal=EXAM&district=Nowa+Huta"), 200)
+            .path("matches").get(0).path("place").path("id").asString()).isEqualTo(id);
         assertThat(json(member.get("/api/me/suggestions"), 200).get(0).path("status").asString()).isEqualTo("published");
 
         var rejected = suggestion("Druga testowa biblioteka", "https://example.test/druga");
