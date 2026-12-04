@@ -5,6 +5,7 @@ import { AccountForm } from './Account'
 import { api, ApiError } from './api'
 import type { Session } from './api'
 import { readBookmarks, writeBookmarks } from './bookmarks'
+import { ComparisonBar, ComparisonTable, comparisonLimit } from './Comparison'
 import { Moderation, Suggestions } from './Contributions'
 import { FormError } from './forms'
 import { categoryIcons, PlaceCard } from './PlaceCard'
@@ -12,7 +13,8 @@ import PlaceDetails from './PlaceDetails'
 import { amenities, categories, findPlaces } from './places'
 import type { Amenity, Category, Place } from './places'
 
-type View = 'discover' | 'saved' | 'account' | 'suggest' | 'moderation'
+type ListingView = 'discover' | 'saved'
+type View = ListingView | 'compare' | 'account' | 'suggest' | 'moderation'
 const assetBase = import.meta.env.BASE_URL + 'images/'
 
 function placeCount(count: number) {
@@ -30,6 +32,8 @@ export default function App() {
   const [places, setPlaces] = useState<Place[] | null>(null)
   const [session, setSession] = useState<Session | null>(null)
   const [localIds, setLocalIds] = useState(readBookmarks)
+  const [comparisonIds, setComparisonIds] = useState<string[]>([])
+  const [comparisonSource, setComparisonSource] = useState<ListingView>('discover')
   const [storageError, setStorageError] = useState(false)
   const [loadError, setLoadError] = useState<unknown>(null)
   const [actionError, setActionError] = useState<unknown>(null)
@@ -38,11 +42,15 @@ export default function App() {
   const [activePlace, setActivePlace] = useState<Place | null>(null)
   const resultHeading = useRef<HTMLHeadingElement>(null)
   const dialogTrigger = useRef<HTMLButtonElement | null>(null)
-  const resumeReview = useRef<Place | null>(null)
+  const resumeReview = useRef<{ place: Place; view: View } | null>(null)
   const discover = view === 'discover'
   const knownLocal = localIds.filter((id) => places?.some((place) => place.id === id))
   const savedIds = session?.savedIds ?? knownLocal
   const listing = places ?? []
+  const comparisonPlaces = comparisonIds.flatMap((id) => {
+    const place = listing.find((candidate) => candidate.id === id)
+    return place ? [place] : []
+  })
   const visiblePlaces = discover
     ? findPlaces(listing, query, category, district, amenity)
     : listing.filter((place) => savedIds.includes(place.id))
@@ -87,6 +95,19 @@ export default function App() {
     setDistrict('')
     setAmenity('')
     focusResults()
+  }
+
+  function toggleComparison(id: string) {
+    setComparisonIds((previous) => {
+      if (previous.includes(id)) return previous.filter((value) => value !== id)
+      return previous.length < comparisonLimit ? [...previous, id] : previous
+    })
+  }
+
+  function openDetails(place: Place, trigger: HTMLButtonElement) {
+    dialogTrigger.current = trigger
+    setActionError(null)
+    setActivePlace(place)
   }
 
   function submitSearch(event: FormEvent<HTMLFormElement>) {
@@ -176,7 +197,7 @@ export default function App() {
   }
 
   function loginForReview() {
-    const reviewing = activePlace
+    const reviewing = activePlace ? { place: activePlace, view } : null
     setActivePlace(null)
     navigate('account')
     resumeReview.current = reviewing
@@ -186,8 +207,8 @@ export default function App() {
     setSession(account)
     setActionError(null)
     if (resumeReview.current) {
-      const place = resumeReview.current
-      navigate('discover')
+      const { place, view: returnView } = resumeReview.current
+      navigate(returnView)
       setActivePlace(place)
     } else {
       requestAnimationFrame(focusResults)
@@ -290,6 +311,13 @@ export default function App() {
             </div>}
             {storageError && <p className="feedback feedback--error" role="status">Przeglądarka nie może zapisać lokalnych zmian.</p>}
             {!activePlace && <FormError error={actionError} />}
+            {places && (comparisonPlaces.length > 0 || visiblePlaces.length > 0) && (
+              <ComparisonBar places={comparisonPlaces} onRemove={toggleComparison}
+                onOpen={() => {
+                  setComparisonSource(view === 'saved' ? 'saved' : 'discover')
+                  navigate('compare')
+                }} />
+            )}
 
             {loadError ? <div className="empty-state">
               <h2>Katalog jest chwilowo niedostępny</h2>
@@ -298,11 +326,9 @@ export default function App() {
             </div> : !places ? <div className="empty-state" role="status">Wczytywanie katalogu…</div>
               : visiblePlaces.length > 0 ? <div className="place-grid">
                 {visiblePlaces.map((place) => <PlaceCard key={place.id} place={place} saved={savedIds.includes(place.id)}
-                  busy={busy} onSave={() => toggleSaved(place.id)} onOpen={(trigger) => {
-                    dialogTrigger.current = trigger
-                    setActionError(null)
-                    setActivePlace(place)
-                  }} />)}
+                  busy={busy} onSave={() => toggleSaved(place.id)} onOpen={(trigger) => openDetails(place, trigger)}
+                  compared={comparisonIds.includes(place.id)} comparisonFull={comparisonPlaces.length === comparisonLimit}
+                  onCompare={() => toggleComparison(place.id)} />)}
               </div> : <div className="empty-state">
                 {discover ? <Search size={27} aria-hidden="true" /> : <Heart size={27} aria-hidden="true" />}
                 <h2>{discover ? 'Brak pasujących miejsc' : 'Nie masz zapisanych miejsc'}</h2>
@@ -313,6 +339,20 @@ export default function App() {
               </div>}
           </section>
         )}
+
+        {view === 'compare' && <section className="subpage" aria-labelledby="compare-title">
+          <div className="page-heading">
+            <h1 id="compare-title" tabIndex={-1} ref={resultHeading}>Porównanie miejsc</h1>
+          </div>
+          <ComparisonTable places={comparisonPlaces} onBack={() => {
+            navigate(comparisonSource)
+            requestAnimationFrame(() => resultHeading.current?.scrollIntoView())
+          }} onOpen={openDetails}
+            onRemove={(id) => {
+              toggleComparison(id)
+              focusResults()
+            }} />
+        </section>}
 
         {view === 'account' && <section className="subpage" aria-labelledby="account-title">
           <div className="page-heading">

@@ -4,6 +4,8 @@ Projekt z przedmiotu **Aplikacje internetowe**. Autor projektu — Davyd Chuiko.
 
 StudySpot pomaga studentom znaleźć miejsce do nauki w Krakowie. Katalog obejmuje czytelnie, kawiarnie i przestrzenie coworkingowe. Przy każdym miejscu można sprawdzić adres, warunki wejścia, dostępne udogodnienia oraz źródło informacji.
 
+Porównywarka zestawia do trzech miejsc obok siebie. Można ograniczyć tabelę do wierszy z różnicami. Wybrane miejsca pozostają w porównywarce do odświeżenia strony. [Przykładowe porównanie](docs/porownanie.webp)
+
 ![Katalog miejsc z wyszukiwarką i filtrami](docs/podglad.webp)
 
 ## Uruchomienie
@@ -29,10 +31,11 @@ Do pokazania moderacji skopiuj `.env.example` do `.env` przed uruchomieniem. Ust
 ## Scenariusz demonstracji
 
 1. Wpisz `zablocie`. Wybierz kategorię **Coworking**, otwórz szczegóły **Cluster Zabłocie** i sprawdź adres, warunki wejścia i odnośnik do źródła.
-2. Zapisz miejsce jako gość. Załóż konto, a w zakładce **Zapisane** wybierz **Przenieś do konta**. Zaloguj się na to samo konto w innym oknie i pokaż zsynchronizowaną listę.
-3. Na karcie miejsca wystaw ocenę i napisz opinię. Pokaż, że po odświeżeniu możesz ją edytować. Inne konta mogą czytać Twoją opinię, a edycja i usuwanie należą do autora.
-4. Użyj formularza **Zgłoś miejsce**, aby podać dane kolejnej przestrzeni w Krakowie wraz ze źródłem. Dla swojego zgłoszenia zobaczysz status **Oczekuje na sprawdzenie**.
-5. Otwórz osobne okno, zaloguj się jako moderator i wybierz **Konto → Moderacja**. Opublikuj lub odrzuć zgłoszenie. Po opublikowaniu można je znaleźć w katalogu, a autor może sprawdzić decyzję w **Moich zgłoszeniach**.
+2. Wyczyść filtry i wybierz **Porównaj** na kartach **Cafe Tektura**, **Czytelnia Główna WBP** i **Cluster Zabłocie**. Otwórz porównanie i włącz **Tylko różnice**, aby zestawić warunki wejścia, dzielnice i udogodnienia.
+3. Zapisz miejsce jako gość. Załóż konto, a w zakładce **Zapisane** wybierz **Przenieś do konta**. Zaloguj się na to samo konto w innym oknie i pokaż zsynchronizowaną listę.
+4. Na karcie miejsca wystaw ocenę i napisz opinię. Pokaż, że po odświeżeniu możesz ją edytować. Inne konta mogą czytać Twoją opinię, a edycja i usuwanie należą do autora.
+5. Użyj formularza **Zgłoś miejsce**, aby podać dane kolejnej przestrzeni w Krakowie wraz ze źródłem. Dla swojego zgłoszenia zobaczysz status **Oczekuje na sprawdzenie**.
+6. Otwórz osobne okno, zaloguj się jako moderator i wybierz **Konto → Moderacja**. Opublikuj lub odrzuć zgłoszenie. Po opublikowaniu można je znaleźć w katalogu, a autor może sprawdzić decyzję w **Moich zgłoszeniach**.
 
 ## Jak działa aplikacja
 

@@ -1,4 +1,4 @@
-import { Coffee, Heart, LibraryBig, MapPin, Plug, UsersRound, VolumeX, Wifi } from 'lucide-react'
+import { Coffee, Heart, LibraryBig, MapPin, Plug, Scale, UsersRound, VolumeX, Wifi } from 'lucide-react'
 import { accessTypes, amenities, categories } from './places'
 import type { Category, Place } from './places'
 
@@ -27,11 +27,14 @@ export function PlaceAmenities({ place }: { place: Place }) {
   )
 }
 
-export function PlaceCard({ place, saved, busy, onSave, onOpen }: {
+export function PlaceCard({ place, saved, busy, compared, comparisonFull, onSave, onCompare, onOpen }: {
   place: Place
   saved: boolean
   busy: boolean
+  compared: boolean
+  comparisonFull: boolean
   onSave: () => void
+  onCompare: () => void
   onOpen: (trigger: HTMLButtonElement) => void
 }) {
   return (
@@ -51,8 +54,14 @@ export function PlaceCard({ place, saved, busy, onSave, onOpen }: {
           <span className="card-access">{accessTypes[place.accessType]}</span>
           <PlaceAmenities place={place} />
         </div>
-        <button type="button" className="card-link" onClick={(event) => onOpen(event.currentTarget)}
-          aria-label={`Zobacz szczegóły: ${place.name}`}>Zobacz szczegóły</button>
+        <div className="card-actions">
+          <button type="button" className="card-link" onClick={(event) => onOpen(event.currentTarget)}
+            aria-label={`Zobacz szczegóły: ${place.name}`}>Zobacz szczegóły</button>
+          <button type="button" className="compare-toggle" aria-pressed={compared}
+            aria-label={`Porównaj: ${place.name}`} disabled={comparisonFull && !compared} onClick={onCompare}>
+            <Scale size={17} aria-hidden="true" /> Porównaj
+          </button>
+        </div>
       </div>
     </article>
   )
